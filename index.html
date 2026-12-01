@@ -43,8 +43,10 @@ async function seal(text){
 function envelope(text){let env=JSON.parse(text);if(env.format!=='caddy-aes-v1'||decode(env.salt).length!==16||decode(env.iv).length!==12||typeof env.cipher!=='string')throw Error();return env}
 async function openVault(env,secret){let bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(env.iv)},secret,decode(env.cipher));let s=JSON.parse(decoder.decode(bytes));if(!valid(s))throw Error();return s}
 let revision=null, cloud=null, dirty=false;
+let activation=new URLSearchParams(location.hash.slice(1)).get('aktivieren')||'';
+if(activation)history.replaceState(null,'',location.pathname+location.search);
 async function requestVault(method,body){
- const res=await fetch('https://caddy-fuhrpark.tituzzz.chatgpt.site/api/vault',{method,headers:{Authorization:'Bearer '+session.token,'Content-Type':'application/json'},body:body&&JSON.stringify(body),cache:'no-store'});
+ const res=await fetch('https://caddy-fuhrpark.tituzzz.chatgpt.site/api/vault',{method,headers:{Authorization:'Bearer '+session.token,...(activation?{'X-Caddy-Setup':activation}:{}),'Content-Type':'application/json'},body:body&&JSON.stringify(body),cache:'no-store'});
  if(!res.ok){let e=new Error('Cloud-Anfrage fehlgeschlagen');e.status=res.status;throw e}
  return res.json()
 }
@@ -66,7 +68,7 @@ async function loginScreen(){
  $('#enter').disabled=true;$('#loadLogin').hidden=true;
  try{
  const res=await fetch('https://caddy-fuhrpark.tituzzz.chatgpt.site/api/status',{cache:'no-store'});if(!res.ok)throw Error();cloud=await res.json();
- if(!cloud.exists){$('#loginHint').textContent='Der Zugang wird durch die Fahrzeugverantwortlichen eingerichtet.';return} const setup=false;
+ if(!cloud.exists&&!activation){$('#loginHint').innerHTML='Öffne für die erste Einrichtung den Aktivierungslink in <a href="https://github.com/danielbergmann-dev/Fuhrpark-Daten/blob/main/Einrichtung.md">deinem privaten Daten-Repository</a>.';return} const setup=!cloud.exists&&!imported;
  $('#loginTitle').textContent=cloud.exists?'In der Fuhrparkverwaltung anmelden':imported?'Vorhandene Akte übernehmen':'Cloud-Zugang einmalig einrichten';
  $('#loginHint').textContent=cloud.exists?'Mit demselben Zugang öffnest du auf jedem Gerät die gemeinsame Fahrzeugakte.':imported?'Gib den Benutzernamen und das Passwort der bisherigen Akte ein. Sie werden auch für die Cloud verwendet.':'Schon Daten erfasst? Wähle zuerst deine bisherige verschlüsselte Sicherung. Für eine leere Akte vergib einen neuen Zugang.';
  $('#loadLogin').hidden=cloud.exists;$('#loadLogin').textContent='Vorhandene Sicherung übernehmen';
@@ -86,7 +88,7 @@ $('#auth').onsubmit=async e=>{e.preventDefault();$('#enter').disabled=true;$('#a
  session={salt,secret,token};
  if(cloud.exists){let r=await requestVault('GET');data=await openVault(envelope(r.vault),secret);revision=r.revision}
  else{data=old?await openVault(old,secret):fresh();if(!await save())throw Error()}
- imported=null;$('#auth').reset();$('#login').hidden=true;$('main').hidden=false;render();status('Gemeinsame Cloud-Akte geöffnet.');
+ activation='';imported=null;$('#auth').reset();$('#login').hidden=true;$('main').hidden=false;render();status('Gemeinsame Cloud-Akte geöffnet.');
  }catch{session=null;dirty=false;$('#authMsg').textContent='Öffnen fehlgeschlagen. Zugangsdaten und Verbindung prüfen. Wurde der Zugang gerade eingerichtet, bitte neu laden.'}
  finally{$('#enter').disabled=false}};
 $('#logout').onclick=async()=>{await pending;if(dirty&&!confirm('Ungespeicherte Änderungen verwerfen und abmelden?'))return;dirty=false;location.reload()};
