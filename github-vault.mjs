@@ -23,19 +23,47 @@ async function readCredential(env){
   const key=await crypto.subtle.importKey('raw',decode(env.SETUP_WRAP_KEY),{name:'AES-GCM'},false,['decrypt']);
   return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(iv)},key,decode(cipher)));
 }
+const delegateKey='accounts/vertretung-v1';
+async function manageDelegate(req,env,ownerHash){
+  const current=await env.BUCKET.get(delegateKey);
+  const account=current?JSON.parse(await current.text()):{};
+  const version=current?.etag||null;
+  if(req.method==='GET')return reply({name:account.name||null,version});
+  if(req.method!=='PUT')return reply({},405);
+  const input=await req.json();
+  if(input.version!==version)return reply({},409);
+  let next={};
+  if(input.action==='create'){
+    if(account.name)return reply({},409);
+    if(typeof input.name!=='string'||!input.name.trim()||input.name.length>100||
+       !/^[a-f0-9]{64}$/.test(input.verifier)||input.verifier===ownerHash||
+       !/^[A-Za-z0-9+/]{16}$/.test(input.iv)||!/^[A-Za-z0-9+/]{64}$/.test(input.wrapped))return reply({},400);
+    next={name:input.name.trim(),verifier:input.verifier,iv:input.iv,wrapped:input.wrapped};
+  }else if(input.action!=='revoke')return reply({},400);
+  const saved=await env.BUCKET.put(delegateKey,JSON.stringify(next),{onlyIf:current?{etagMatches:version}:{etagDoesNotMatch:'*'}});
+  return saved?reply({name:next.name||null,version:saved.etag}):reply({},409);
+}
 export default {async fetch(req,env){
   const path=new URL(req.url).pathname;
   if(path==='/')return Response.redirect(origin+'/Fuhrpark/',302);
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Methods':'GET,PUT,OPTIONS','Access-Control-Allow-Headers':'Authorization,Content-Type,X-Caddy-Setup'}});
-  if(!['/api/status','/api/vault'].includes(path))return reply({},404);
+  if(!['/api/status','/api/vault','/api/delegate'].includes(path))return reply({},404);
   try{
     const meta=await env.BUCKET.head(sourceKey);
     if(path==='/api/status' && req.method==='GET')return reply({exists:!!meta,salt:meta?.customMetadata.salt||null});
-    if(path!=='/api/vault')return reply({},405);
+    if(path==='/api/status')return reply({},405);
     const auth=req.headers.get('authorization')||'';
     if(!/^Bearer [A-Za-z0-9+/]{43}=$/.test(auth))return reply({},401);
     const hash=await digest(auth.slice(7));
-    if(meta&&hash!==meta.customMetadata.verifier)return reply({},401);
+    const isOwner=Boolean(meta&&hash===meta.customMetadata.verifier);
+    if(path==='/api/delegate')return isOwner?await manageDelegate(req,env,hash):reply({},403);
+    let access={role:'owner'};
+    if(meta&&!isOwner){
+      const entry=await env.BUCKET.get(delegateKey);
+      const delegate=entry?JSON.parse(await entry.text()):{};
+      if(hash!==delegate.verifier)return reply({},401);
+      access={role:'delegate',iv:delegate.iv,wrapped:delegate.wrapped};
+    }
     if(!meta && (req.method!=='PUT'||!env.ACTIVATION_HASH||await digest(req.headers.get('X-Caddy-Setup')||'')!==env.ACTIVATION_HASH))return reply({},403);
     const credential=await readCredential(env);
     const repo=env.DATA_REPO||'Fuhrpark-Daten';
@@ -59,12 +87,12 @@ export default {async fetch(req,env){
         const vault=await legacy.text();
         const created=await write(vault,null);
         if(!created.ok)return created;
-        return reply({vault,revision:(await created.json()).revision});
+        return reply({vault,revision:(await created.json()).revision,access});
       }
       const raw=await gh(root+'/git/blobs/'+file.sha);
       if(!raw.ok)return reply({},503);
       const blob=await raw.json();
-      return reply({vault:atob(blob.content),revision:file.sha});
+      return reply({vault:atob(blob.content),revision:file.sha,access});
     }
     if(req.method!=='PUT')return reply({},405);
     const {revision,vault}=await req.json();
