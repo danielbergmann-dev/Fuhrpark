@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f5f5;color:#182f39;font:16px/1.5 "Segoe UI",Arial,sans-serif}header{background:#12333c;color:white;padding:22px max(5vw,20px);display:flex;align-items:center;justify-content:space-between}header strong{font-size:21px}header span{font-size:14px;color:#b8d9d4}main{max-width:1060px;margin:auto;padding:28px 20px 70px}nav,.actions,.stats{display:flex;gap:8px;flex-wrap:wrap}nav{margin:18px 0}button,select,input,textarea{font:inherit}button{border:1px solid #aac2c2;background:white;color:#174e50;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}button:hover,button:focus-visible{background:#deefeb}button.active,.primary{background:#12655f;color:white}.hero{background:#dceee9;border-radius:18px;padding:22px 28px;border:1px solid #c6ded6}h1{font-size:clamp(29px,4vw,46px);margin:0;letter-spacing:-.04em}h2{font-size:24px;margin:14px 0}h3{margin:4px 0}small,.muted{color:#48616b}section,details,.stat,.card{background:white;border:1px solid #d5e0df;border-radius:12px;padding:17px;margin:10px 0}.stats{gap:12px}.stat{flex:1;min-width:120px}.stat b{display:block;font-size:30px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:13px;margin:14px 0}label{display:block;font-weight:600}input:not([type=checkbox]),textarea,select{width:100%;background:#fbfdfd;border:1px solid #aebfc2;padding:8px;border-radius:6px;color:inherit}textarea{min-height:70px}.check{padding:7px 0;font-weight:400}.check input{width:18px;height:18px;vertical-align:middle;accent-color:#12655f}.row,summary{display:flex;justify-content:space-between;align-items:center;gap:10px}.row{padding:11px 0;border-bottom:1px solid #deebea}summary{cursor:pointer;font-weight:650}summary:before{content:'＋';color:#167369}details[open]>summary:before{content:'−'}summary span:first-of-type{flex:1}.badge{display:inline-block;font-size:14px;font-weight:600;border-radius:6px;padding:3px 8px;background:#edf2f2;color:#435b65}.warn{background:#fff0c6;color:#735200}.late{background:#fde1db;color:#86351e}.good{background:#dcefe5;color:#275c45}.actions{margin:10px 0}#printout{display:none}.paper{white-space:pre-wrap;overflow-wrap:anywhere}footer{margin-top:24px}button:disabled{opacity:.55} @media print{@page{margin:16mm}header,main{display:none}#printout{display:block;font:10pt/1.4 Arial}#printout h2{break-after:avoid;border-bottom:1px solid #999}#printout h3{break-after:avoid}.paper{margin-bottom:10px}}
 [hidden]{display:none!important}#login{max-width:470px;margin:9vh auto;padding:24px}#login input{margin-bottom:12px}#login p{color:#48616b}#logout{margin-left:10px}@media print{#login{display:none}}
-</style><header><strong>▤ &nbsp; Fuhrpark</strong><span>Werner-Vogel-Schulzentrum</span></header><section id="login"><h2 id="loginTitle">Fahrzeugakte öffnen</h2><p id="loginHint"></p><p><button hidden id="legacy">Frühere lokale Akte als Sicherung herunterladen</button></p><form id="auth"><label>Benutzername<input id="user" required autocomplete="username"></label><label>Passwort<input type="password" id="pass" required autocomplete="current-password"></label><label id="repeatLabel" hidden>Passwort wiederholen<input id="repeat" type="password" autocomplete="new-password"></label><button class="primary" id="enter">Anmelden</button></form><hr><button id="loadLogin">Sicherung auf diesem Gerät öffnen</button><input id="loginFile" type="file" accept=".json" hidden><p id="authMsg" role="status"></p></section><main hidden><div class="hero"><small>Fahrzeugakte</small><h1>VW Caddy</h1><div id="subtitle"></div></div><nav id="nav" aria-label="Bereiche"></nav><div id="view"></div><footer><div class="actions"><button id="print">Gesamtakte drucken / PDF</button><button id="calendar">Termine für Kalender exportieren</button><button id="backup">Sicherung exportieren</button><button id="restore">Sicherung einlesen</button><input id="file" type="file" hidden accept=".json"></div><button id="logout">Abmelden</button><br><small id="status" role="status">Cloud-Speicherung</small></footer></main><article id="printout"></article>
+</style><header><strong>▤ &nbsp; Fuhrpark</strong><span>Werner-Vogel-Schulzentrum</span></header><section id="login"><h2 id="loginTitle">Fahrzeugakte öffnen</h2><p id="loginHint"></p><p><button hidden id="legacy">Frühere lokale Akte als Sicherung herunterladen</button></p><form id="auth"><label>Benutzername<input id="user" required autocomplete="username"></label><label>Passwort<input type="password" id="pass" required autocomplete="current-password"></label><label id="repeatLabel" hidden>Passwort wiederholen<input id="repeat" type="password" autocomplete="new-password"></label><button class="primary" id="enter">Anmelden</button></form><hr><button id="loadLogin">Sicherung auf diesem Gerät öffnen</button><input id="loginFile" type="file" accept=".json" hidden><p id="authMsg" role="status"></p></section><main hidden><div class="hero"><small>Fahrzeugakte</small><h1>VW Caddy</h1><div id="subtitle"></div></div><nav id="nav" aria-label="Bereiche"></nav><div id="view"></div><details id="accountPanel" hidden><summary>Zugänge verwalten</summary><p id="accountInfo" role="status"></p><form id="createDelegate" hidden><div class="grid"><label>Benutzername der Vertretung<input required maxlength="100" name="delegateName" autocomplete="off"></label><label>Passwort der Vertretung<input required minlength="12" type="password" name="delegatePass" autocomplete="new-password"></label><label>Passwort wiederholen<input required minlength="12" type="password" name="confirmPass" autocomplete="new-password"></label></div><button class="primary">Vertretungszugang anlegen</button></form><button id="revokeDelegate" hidden>Vertretungszugang sperren</button></details><footer><div class="actions"><button id="print">Gesamtakte drucken / PDF</button><button id="calendar">Termine für Kalender exportieren</button><button id="backup">Sicherung exportieren</button><button id="restore">Sicherung einlesen</button><input id="file" type="file" hidden accept=".json"></div><button id="logout">Abmelden</button><br><small id="status" role="status">Cloud-Speicherung</small></footer></main><article id="printout"></article>
 <script>
 'use strict';
 const key='wvs-caddy-v1', tabs=['Übersicht','Fahrzeug','Fristenplan','Checklisten','Einweisungen','Fahrtenbuch','Werkstatt & Schäden','Übergabekontakte'];
@@ -33,7 +33,11 @@ function encode(bytes){return btoa(Array.from(new Uint8Array(bytes),n=>String.fr
 function decode(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
 async function derive(user,pass,salt){
  const material=await crypto.subtle.importKey('raw',encoder.encode(JSON.stringify([user,pass])),'PBKDF2',false,['deriveKey']);
- return crypto.subtle.deriveKey({name:'PBKDF2',salt:decode(salt),iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:decode(salt),iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},true,['encrypt','decrypt'])
+}
+async function loginToken(user,pw,salt){
+ const material=await crypto.subtle.importKey('raw',encoder.encode(JSON.stringify([user,pw])),'PBKDF2',false,['deriveBits']);
+ return encode(await crypto.subtle.deriveBits({name:'PBKDF2',salt:encoder.encode('caddy-cloud-auth/'+salt),iterations:600000,hash:'SHA-256'},material,256));
 }
 async function seal(text){
  const iv=crypto.getRandomValues(new Uint8Array(12));
@@ -45,8 +49,8 @@ async function openVault(env,secret){let bytes=await crypto.subtle.decrypt({name
 let revision=null, cloud=null, dirty=false;
 let activation=new URLSearchParams(location.hash.slice(1)).get('aktivieren')||'';
 if(activation)history.replaceState(null,'',location.pathname+location.search);
-async function requestVault(method,body){
- const res=await fetch('https://caddy-fuhrpark.tituzzz.chatgpt.site/api/vault',{method,headers:{Authorization:'Bearer '+session.token,...(activation?{'X-Caddy-Setup':activation}:{}),'Content-Type':'application/json'},body:body&&JSON.stringify(body),cache:'no-store'});
+async function requestVault(method,body,endpoint="vault"){
+ const res=await fetch('https://caddy-fuhrpark.tituzzz.chatgpt.site/api/'+endpoint,{method,headers:{Authorization:'Bearer '+session.token,...(activation?{'X-Caddy-Setup':activation}:{}),'Content-Type':'application/json'},body:body&&JSON.stringify(body),cache:'no-store'});
  if(!res.ok){let e=new Error('Cloud-Anfrage fehlgeschlagen');e.status=res.status;throw e}
  return res.json()
 }
@@ -83,14 +87,54 @@ $('#auth').onsubmit=async e=>{e.preventDefault();$('#enter').disabled=true;$('#a
  const old=imported?envelope(imported):null;
  const salt=cloud.salt||old?.salt||encode(crypto.getRandomValues(new Uint8Array(16)));
  const secret=await derive(user,pw,salt);
- const material=await crypto.subtle.importKey('raw',encoder.encode(JSON.stringify([user,pw])),'PBKDF2',false,['deriveBits']);
- const token=encode(await crypto.subtle.deriveBits({name:'PBKDF2',salt:encoder.encode('caddy-cloud-auth/'+salt),iterations:600000,hash:'SHA-256'},material,256));
- session={salt,secret,token};
- if(cloud.exists){let r=await requestVault('GET');data=await openVault(envelope(r.vault),secret);revision=r.revision}
+ const token=await loginToken(user,pw,salt);
+ session={salt,secret,token,user,role:"owner"};
+ if(cloud.exists){let r=await requestVault('GET');if(r.access?.role==='delegate'){
+   const rawKey=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(r.access.iv)},secret,decode(r.access.wrapped));
+   session.secret=await crypto.subtle.importKey('raw',rawKey,{name:'AES-GCM'},false,['encrypt','decrypt']);
+   session.role='delegate';
+ }data=await openVault(envelope(r.vault),session.secret);revision=r.revision}
  else{data=old?await openVault(old,secret):fresh();if(!await save())throw Error()}
- activation='';imported=null;$('#auth').reset();$('#login').hidden=true;$('main').hidden=false;render();status('Gemeinsame Cloud-Akte geöffnet.');
+ activation='';imported=null;$('#auth').reset();$('#login').hidden=true;$('main').hidden=false;$('#accountPanel').hidden=session.role!=='owner';render();status('Gemeinsame Cloud-Akte geöffnet.');
  }catch{session=null;dirty=false;$('#authMsg').textContent='Öffnen fehlgeschlagen. Zugangsdaten und Verbindung prüfen. Wurde der Zugang gerade eingerichtet, bitte neu laden.'}
  finally{$('#enter').disabled=false}};
+let delegateVersion=null;
+function showDelegate(result){
+ delegateVersion=result.version;
+ $('#accountInfo').textContent=result.name?'Aktiver Vertretungszugang: '+result.name:'Die Vertretung erhält mit ihrem eigenen Login Lese- und Schreibzugriff auf dieselbe Fahrzeugakte.';
+ $('#createDelegate').hidden=Boolean(result.name);$('#revokeDelegate').hidden=!result.name;
+}
+async function loadDelegate(){
+ $('#createDelegate').hidden=true;$('#revokeDelegate').hidden=true;
+ try{showDelegate(await requestVault('GET',undefined,'delegate'))}
+ catch{$('#accountInfo').textContent='Zugänge konnten nicht geladen werden. Bereich schließen und erneut öffnen.'}
+}
+$('#accountPanel').ontoggle=()=>{if($('#accountPanel').open&&session?.role==='owner')loadDelegate()};
+$('#createDelegate').onsubmit=async e=>{
+ e.preventDefault();const form=e.currentTarget,button=form.querySelector('button');
+ const user=form.elements.delegateName.value.trim(),pw=form.elements.delegatePass.value;
+ if(!user||user===session.user){$('#accountInfo').textContent='Bitte einen eigenen Benutzernamen für die Vertretung wählen.';return}
+ if(pw!==form.elements.confirmPass.value){$('#accountInfo').textContent='Die Passwörter stimmen nicht überein.';return}
+ button.disabled=true;
+ try{
+  const token=await loginToken(user,pw,session.salt);
+  const hash=await crypto.subtle.digest('SHA-256',encoder.encode(token));
+  const verifier=[...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const wrappingKey=await derive(user,pw,session.salt),iv=crypto.getRandomValues(new Uint8Array(12));
+  const raw=await crypto.subtle.exportKey('raw',session.secret);
+  const wrapped=await crypto.subtle.encrypt({name:'AES-GCM',iv},wrappingKey,raw);
+  const result=await requestVault('PUT',{action:'create',version:delegateVersion,name:user,verifier,iv:encode(iv),wrapped:encode(wrapped)},'delegate');
+  form.reset();showDelegate(result);
+ }catch{$('#accountInfo').textContent='Anlegen fehlgeschlagen. Bereich schließen und erneut öffnen.'}
+ finally{button.disabled=false}
+};
+$('#revokeDelegate').onclick=async()=>{
+ if(!confirm('Den Vertretungszugang sperren? Weitere Anmeldungen und Speichervorgänge werden abgelehnt.'))return;
+ const button=$('#revokeDelegate');button.disabled=true;
+ try{showDelegate(await requestVault('PUT',{action:'revoke',version:delegateVersion},'delegate'))}
+ catch{$('#accountInfo').textContent='Sperren fehlgeschlagen. Bereich schließen und erneut öffnen.'}
+ finally{button.disabled=false}
+};
 $('#logout').onclick=async()=>{await pending;if(dirty&&!confirm('Ungespeicherte Änderungen verwerfen und abmelden?'))return;dirty=false;location.reload()};
 $('#loadLogin').onclick=()=>$('#loginFile').click();
 $('#loginFile').onchange=async e=>{try{const text=await e.target.files[0].text();envelope(text);imported=text;await loginScreen();$('#authMsg').textContent='Sicherung ausgewählt.'}catch{$('#authMsg').textContent='Ungültige Sicherungsdatei.'}finally{e.target.value=''}};
